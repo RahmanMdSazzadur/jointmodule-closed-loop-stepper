@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "JointModule")(type "KiCad")(uri "${KIPRJMOD}/JointModule.kicad_sym")(options "")(descr "Joint module symbols"))
+)

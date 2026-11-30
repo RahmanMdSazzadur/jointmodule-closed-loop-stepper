@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JointModule v1.1 docs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm engineering reference, every pin and part exact.
+   IDEA: the board's own datasheet: a wiring sheet plus a placement sheet.
+   PICTURE: full-width connection diagram, then the to-scale 42x42 board map.
+   COLOUR and TYPE: aluminium ground, black ink, one orange pointer; block colours only for circuit blocks. Geist + Geist Mono.
+   LAYOUT: title band, diagram band, map + detail panel, tables. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1c1e21);--ink:light-dark(#111214,#e8e9eb);--mut:light-dark(#5d626b,#9aa0a8);--line:light-dark(#c9ccd1,#33373d);--acc:#ff4f00;--board:light-dark(#d6dadf,#25292f);
+--power:light-dark(#c9302c,#ff6b66);--buck:light-dark(#b07d00,#f2b628);--mcu:light-dark(#2257d6,#6e9bff);--can:light-dark(#0b8577,#3fd0bf);--drv:light-dark(#7440c4,#b58cff);--enc:light-dark(#c2337c,#ff7dbd);--holes:light-dark(#7d838c,#8d939b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 12px;font-weight:700;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+h3{font-size:17px;margin:22px 0 8px;font-weight:600}
+p{margin:0 0 12px;max-width:72ch}.mut{color:var(--mut)}.lead{font-size:17px}
+.specs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:20px}.specs div{font-size:14px;color:var(--mut)}.specs b{display:block;font-size:20px;color:var(--ink);font-weight:600;white-space:nowrap}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--card)}
+nav a{color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;font-size:15px;white-space:nowrap}nav a:hover{background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,24px)}
+figure{margin:0}figcaption{font-size:14px;color:var(--mut);margin-top:10px;max-width:90ch}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{font-family:"Geist Mono",monospace;font-size:.9em;overflow-wrap:anywhere}html{scroll-padding-top:72px}
+#conn{display:block;width:100%;min-width:940px;height:auto;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:3px;display:inline-block}.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip:focus-visible,button:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,300px);gap:18px;align-items:start}
+.map svg{width:100%;height:auto;display:block}.map h3{margin:0 0 8px}
+.part{cursor:pointer}.part rect{transition:opacity .15s}.dim .part:not(.on) rect{opacity:.18}.dim .part:not(.on) text{opacity:.25}
+#info .ref{font-size:28px;font-weight:700;line-height:1}#info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:12px 0 0}#info dt{color:var(--mut)}#info dd{margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(320px,100%)}
+table{border-collapse:collapse;width:100%;font-size:14px}th{text-align:left;font-weight:600;color:var(--mut);border-bottom:1px solid var(--line);padding:8px 10px}td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:light-dark(#fff3ec,#2a1f19)}td.r{font-weight:600;white-space:nowrap}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.nowrap{white-space:nowrap}.warn{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin:14px 0}
+ol.tree{padding-left:22px;margin:0}ol.tree li{margin:6px 0}
+@media(max-width:1000px){.maps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#info{grid-column:1/-1}}
+@media(max-width:600px){.maps{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band"><div class="wrap">
+<h1>JointModule v1.1: how the board is wired and what's on it</h1>
+<p class="lead">A closed-loop stepper controller that bolts onto the back of a NEMA17 motor. It takes position commands over CAN, drives the motor with a TMC2209, and checks the real shaft angle with a magnetic encoder, like an MKS SERVO42D.</p>
+<div class="specs"><div><b>12–24 V</b>supply, XT30</div><div><b>42 × 42 mm</b>4-layer board</div><div><b>61</b>parts, 57 fitted</div><div><b>≈1.1 A RMS</b>motor current, no heatsink</div><div><b>CAN 500 kbit/s</b>daisy-chained</div><div><b>14-bit</b>absolute angle</div></div>
+</div></header>
+<nav class="scroll" aria-label="Sections"><a href="#connections">Connection diagram</a><a href="#map">Component map</a><a href="#pins">Pinouts</a><a href="#parts">Parts list</a><a href="#power">Power and limits</a></nav>
+
+<section class="band" id="connections"><div class="wrap">
+<h2>Connection diagram</h2>
+<p class="mut">Power flows along the top, from the XT30 to the +24 V rail. Signals run between the ESP32 and the three chips it controls. Labels on the wires are the net names in the KiCad schematic.</p>
+<div class="card"><figure><div class="scroll"><svg id="conn" viewBox="0 0 1200 770" role="img" aria-label="Connection diagram: XT30 input through fuse, reverse-polarity and soft-start MOSFETs to the +24 V rail, which feeds the TMC2209, the 5 V buck and the voltage sense divider. The ESP32-C3 drives the TMC2209 with STEP, DIR, ENN and UART, the CAN transceiver with TX and RX, and the AS5048A encoder over SPI."></svg></div>
+<figcaption>Every chip shares one ground, which is the whole inner layer In1, so ground wires are not drawn. 3V3 tags mean the part is fed from the SuperMini's 3.3 V regulator. Swipe sideways on a phone.</figcaption></figure>
+<div class="legend" id="legend"></div></div>
+</div></section>
+
+<section class="band" id="map" style="padding-top:0"><div class="wrap">
+<h2>Component map</h2>
+<p class="mut">Drawn to scale from the PCB file. The bottom view is shown as you see it when you flip the board over, so left and right are swapped. The small parts inside A1's outline sit underneath the module, which stands on pin headers. Click a part, or a row in the parts list, to see what it does.</p>
+<div class="maps">
+<div class="card map"><h3>Top side (component side)</h3><svg id="mtop" viewBox="-3 -3 48 48" role="img" aria-label="Top side placement"></svg></div>
+<div class="card map"><h3>Bottom side (motor side, flipped)</h3><svg id="mbot" viewBox="-3 -3 48 48" role="img" aria-label="Bottom side placement"></svg></div>
+<div class="card" id="info" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band" id="pins" style="padding-top:0"><div class="wrap">
+<h2>Pinouts</h2>
+<div class="grid2">
+<div class="card"><h3 style="margin-top:0">ESP32-C3 SuperMini, top view, USB-C toward the board edge</h3>
+<table class="stack"><thead><tr><th>Left row</th><th>Used for</th><th>Right row</th><th>Used for</th></tr></thead><tbody id="sm"></tbody></table>
+<p class="warn" style="font-size:14px">IO2 and IO8 are strap pins. The board keeps IO2 high at reset (R14), and IO8 is CAN TX, which idles high. IO9 is the BOOT button and is not used.</p></div>
+<div class="card"><h3 style="margin-top:0">Connectors</h3>
+<table class="stack"><thead><tr><th>Connector</th><th>Pin</th><th>Signal</th></tr></thead><tbody id="cn"></tbody></table>
+<p class="mut" style="font-size:14px;margin-top:12px">If the motor shakes instead of turning, swap one coil's two wires. Measure first: each coil pair should read a few ohms.</p></div>
+</div></div></section>
+
+<section class="band" id="parts" style="padding-top:0"><div class="wrap">
+<h2>Parts list</h2>
+<div class="tools"><input type="search" id="q" placeholder="Search ref, value or part" aria-label="Search parts"><div class="legend" id="filters" style="margin:0"></div></div>
+<div class="card" style="padding:0"><table class="stack"><thead><tr><th>Ref</th><th>Value</th><th>Part</th><th>Side</th><th>What it does</th></tr></thead><tbody id="pt"></tbody></table></div>
+<p class="mut" id="cnt" style="font-size:14px;margin-top:10px"></p>
+</div></section>
+
+<section class="band" id="power" style="padding-top:0"><div class="wrap grid2">
+<div class="card"><h3 style="margin-top:0">Power tree</h3><ol class="tree">
+<li><b>XT30, 12–24 V</b> → F1 3 A fuse → Q1 reverse-polarity switch → Q3 soft start → <b>+24 V rail (VM)</b>, which is the inner layer In2.</li>
+<li>+24 V → <b>TMC2209 VS</b>: motor power. D1 TVS, C1 100 µF and the ceramics sit on this rail.</li>
+<li>+24 V → <b>U2 buck → +5 V</b> (4.98 V). It stays off below about 9 V, so a weak supply can't brown out the ESP32.</li>
+<li>+5 V → D3 → <b>SuperMini 5V pin</b>. When USB is plugged in alone, D3 stops USB power flowing back into the board.</li>
+<li>SuperMini's own regulator → <b>+3V3</b> for the ESP32, U3 CAN, U4 encoder and the TMC2209's logic side.</li>
+<li>+24 V → R11/R12 (÷11) → <b>IO4</b>. The firmware measures the supply and stops the motor below 9 V or above 27.5 V.</li></ol></div>
+<div class="card"><h3 style="margin-top:0">Limits and notes</h3><ul style="padding-left:20px;margin:0">
+<li>Supply: 12–24 V. <b>Never above 26 V</b>: the TVS starts clamping at 26.7 V, and the TMC2209's absolute maximum is 29 V.</li>
+<li>Motor current: 0.11 Ω sense resistors give 1.77 A RMS full scale, but heat limits it to about 1.1 A RMS without a heatsink. Fit a gap pad above that.</li>
+<li>TMC2209: UART address 0 (MS1 = MS2 = GND). Current, microstepping and StealthChop are all set by firmware.</li>
+<li>CAN: J3 and J4 are wired in parallel, so in and out are interchangeable. Close JP1 only on the last module in the chain.</li>
+<li>The encoder sits on the bottom side, centred on the motor shaft. It needs a diametric magnet on the shaft end, 0.5–3 mm away.</li>
+<li>Layers: top signals / In1 GND / In2 +24 V / bottom signals.</li></ul></div>
+</div></section>
+
+<script>
+{
+const P=[{"r":"J1","v":"XT30 12-24V","m":"Amass XT30U-M","pk":"XT30","s":"F","b":"power","x":4.5,"y":13.5,"w":5.2,"h":10.2,"n":["GND","VIN_RAW"],"f":"Main power input, 12\u201324 V. Pad 2 (chamfered corner) is +."},{"r":"F1","v":"3A","m":"Littelfuse 0437003.WR","pk":"F1206","s":"F","b":"power","x":9.4,"y":18.6,"w":1.6,"h":3.2,"n":["VIN_F","VIN_RAW"],"f":"3 A fast fuse: blows on a short instead of burning traces."},{"r":"Q1","v":"SI2319CDS","m":"Vishay SI2319CDS-T1-GE3 (-40V 4.4A P-MOSFET) reverse polarity","pk":"SOT23","s":"F","b":"power","x":10.4,"y":12.8,"w":2.9,"h":2.4,"n":["Q1_G","VIN_F","VIN_P"],"f":"P-MOSFET that only conducts with correct polarity: a reversed plug does nothing."},{"r":"D2","v":"BZT52C12","m":"BZT52C12","pk":"SOD123","s":"F","b":"power","x":13.6,"y":13.0,"w":1.6,"h":3.7,"n":["Q1_G","VIN_P"],"f":"Clamps Q1's gate so it never sees more than 12 V."},{"r":"R1","v":"100k","m":"0603 100k 1%","pk":"R0603","s":"F","b":"power","x":12.3,"y":16.9,"w":0.8,"h":1.6,"n":["GND","Q1_G"],"f":"Pulls Q1's gate low so it switches on with correct polarity."},{"r":"Q3","v":"SI2319CDS","m":"Vishay SI2319CDS-T1-GE3 inrush soft-start","pk":"SOT23","s":"B","b":"power","x":11.0,"y":11.5,"w":2.9,"h":2.4,"n":["+24V","Q3_G","VIN_P"],"f":"Soft-start switch: ramps +24V slowly so plugging in doesn't spark or trip the supply."},{"r":"D6","v":"BZT52C12","m":"BZT52C12","pk":"SOD123","s":"B","b":"power","x":11.0,"y":15.0,"w":3.7,"h":1.6,"n":["Q3_G","VIN_P"],"f":"Clamps Q3's gate to 12 V."},{"r":"C20","v":"4.7uF 25V","m":"0805 4.7uF 25V X5R","pk":"C0805","s":"B","b":"power","x":8.6,"y":18.5,"w":1.25,"h":2.0,"n":["Q3_G","VIN_P"],"f":"Holds Q3 off for an instant at plug-in."},{"r":"R17","v":"100k","m":"0603 100k 1%","pk":"R0603","s":"B","b":"power","x":10.6,"y":18.5,"w":0.8,"h":1.6,"n":["GND","Q3_G"],"f":"Q3 gate pull-down (turns it on after the ramp)."},{"r":"C21","v":"470nF 50V","m":"0603 470nF 50V X7R","pk":"C0603","s":"B","b":"power","x":12.2,"y":18.5,"w":0.8,"h":1.6,"n":["+24V","SS_N"],"f":"Sets the soft-start ramp time with R18."},{"r":"R18","v":"1k","m":"0603 1k","pk":"R0603","s":"B","b":"power","x":13.8,"y":18.5,"w":0.8,"h":1.6,"n":["Q3_G","SS_N"],"f":"Soft-start ramp resistor."},{"r":"D1","v":"SMAJ24A","m":"SMAJ24A","pk":"SMA","s":"B","b":"power","x":12.0,"y":25.0,"w":5.2,"h":2.7,"n":["+24V","GND"],"f":"TVS diode: absorbs voltage spikes above ~27 V (motor braking, hot-plug)."},{"r":"C1","v":"100uF 35V","m":"100uF 35V 105C low-ESR alu SMD 6.3x7.7","pk":"CP63","s":"F","b":"power","x":30.5,"y":28.5,"w":6.6,"h":6.6,"n":["+24V","GND"],"f":"Bulk capacitor: energy reservoir for the motor's current pulses."},{"r":"C2","v":"4.7uF 50V","m":"1206 4.7uF 50V X7R","pk":"C1206","s":"F","b":"power","x":15.5,"y":31.5,"w":1.6,"h":3.2,"n":["+24V","GND"],"f":"Ceramic bulk on +24V near the driver."},{"r":"C3","v":"100nF 50V","m":"0603 100nF 50V X7R","pk":"C0603","s":"B","b":"power","x":17.0,"y":30.0,"w":0.8,"h":1.6,"n":["+24V","GND"],"f":"Driver VS pin 22 bypass."},{"r":"C4","v":"100nF 50V","m":"0603 100nF 50V X7R","pk":"C0603","s":"B","b":"power","x":25.0,"y":30.0,"w":0.8,"h":1.6,"n":["+24V","GND"],"f":"Driver VS pin 28 bypass."},{"r":"U2","v":"LMR51430YDDCR","m":"TI LMR51430YDDCR","pk":"TSOT6","s":"F","b":"buck","x":6.5,"y":25.3,"w":2.9,"h":2.8,"n":["+24V","BST","EN_BUCK","FB","GND","SW"],"f":"Buck converter: makes 5 V from 12\u201324 V, efficiently (no heat like an LDO)."},{"r":"C22","v":"100nF 50V","m":"0603 100nF 50V X7R","pk":"C0603","s":"F","b":"buck","x":6.5,"y":22.5,"w":1.6,"h":0.8,"n":["+24V","GND"],"f":"High-frequency bypass right at the buck's input pin."},{"r":"C5","v":"4.7uF 50V","m":"1206 4.7uF 50V X7R","pk":"C1206","s":"F","b":"buck","x":11.0,"y":24.0,"w":3.2,"h":1.6,"n":["+24V","GND"],"f":"Buck input capacitor."},{"r":"C8","v":"100nF","m":"0603 100nF 25V X7R","pk":"C0603","s":"F","b":"buck","x":6.5,"y":28.0,"w":1.6,"h":0.8,"n":["BST","SW"],"f":"Buck bootstrap capacitor (drives its high-side switch)."},{"r":"L1","v":"6.8uH","m":"6.8uH 4x4x3mm shielded, Isat>=1.5A","pk":"L4030","s":"F","b":"buck","x":11.3,"y":28.4,"w":4.0,"h":4.0,"n":["+5V","SW"],"f":"Buck inductor (stores energy each switching cycle)."},{"r":"C6","v":"22uF 10V","m":"1206 22uF 10V X5R","pk":"C1206","s":"F","b":"buck","x":11.0,"y":32.6,"w":3.2,"h":1.6,"n":["+5V","GND"],"f":"5 V output capacitor."},{"r":"C10","v":"22uF 10V","m":"0805 22uF 10V X5R","pk":"C0805","s":"F","b":"buck","x":6.8,"y":30.0,"w":2.0,"h":1.25,"n":["+5V","GND"],"f":"5 V output capacitor."},{"r":"R5","v":"100k","m":"0603 100k 1%","pk":"R0603","s":"B","b":"buck","x":3.0,"y":24.6,"w":0.8,"h":1.6,"n":["+5V","FB"],"f":"Feedback divider top: sets 5 V output."},{"r":"C7","v":"22pF","m":"0603 22pF C0G","pk":"C0603","s":"B","b":"buck","x":4.6,"y":24.6,"w":0.8,"h":1.6,"n":["+5V","FB"],"f":"Feed-forward cap: makes the buck's regulation more stable."},{"r":"R6","v":"13.7k","m":"0603 13.7k 1% -> 4.98V","pk":"R0603","s":"B","b":"buck","x":3.0,"y":27.6,"w":0.8,"h":1.6,"n":["FB","GND"],"f":"Feedback divider bottom: 100k/13.7k \u2192 4.98 V."},{"r":"R7","v":"100k","m":"0603 100k 1%","pk":"R0603","s":"B","b":"buck","x":8.6,"y":31.2,"w":1.6,"h":0.8,"n":["+24V","EN_BUCK"],"f":"Undervoltage divider top."},{"r":"R8","v":"15.8k","m":"0603 15.8k 1%","pk":"R0603","s":"B","b":"buck","x":8.6,"y":32.8,"w":1.6,"h":0.8,"n":["EN_BUCK","GND"],"f":"Undervoltage divider bottom: buck stays off below ~9 V."},{"r":"D3","v":"B5819W","m":"B5819W","pk":"SOD123","s":"F","b":"buck","x":12.0,"y":2.2,"w":3.7,"h":1.6,"n":["+5V","5V_MCU"],"f":"Schottky diode: board 5 V feeds the SuperMini, but USB 5 V can't flow back into the board."},{"r":"C9","v":"10uF","m":"0805 10uF 16V X5R","pk":"C0805","s":"F","b":"buck","x":12.5,"y":5.2,"w":2.0,"h":1.25,"n":["5V_MCU","GND"],"f":"Bypass on the SuperMini's 5 V feed."},{"r":"A1","v":"ESP32-C3 SuperMini","m":"ESP32-C3 SuperMini + 2x 1x08 2.54mm male headers","pk":"SUPERMINI","s":"F","b":"mcu","x":24.0,"y":11.6,"w":18.0,"h":22.5,"n":["+3V3","5V_MCU","CAN_RX","CAN_TX","DIR","ENC_CS","ENC_MISO","ENC_MOSI","ENC_SCK","GND","STEP","TMC_EN","TMC_UART","UART_TX","VSENSE"],"f":"The brain: ESP32-C3 SuperMini runs the firmware, has USB-C and makes the 3.3 V rail."},{"r":"C23","v":"100nF","m":"0603 100nF","pk":"C0603","s":"B","b":"mcu","x":34.4,"y":10.5,"w":0.8,"h":1.6,"n":["5V_MCU","GND"],"f":"Bypass right at the SuperMini 5V pin."},{"r":"C12","v":"10uF","m":"0805 10uF 16V X5R","pk":"C0805","s":"F","b":"mcu","x":19.2,"y":9.5,"w":1.25,"h":2.0,"n":["+3V3","GND"],"f":"3.3 V rail bulk capacitor."},{"r":"R9","v":"10k","m":"0603 10k","pk":"R0603","s":"F","b":"mcu","x":19.2,"y":12.8,"w":0.8,"h":1.6,"n":["+3V3","TMC_EN"],"f":"Pull-up on ENN: motor driver stays OFF while the ESP32 boots."},{"r":"R11","v":"100k","m":"0603 100k 1%","pk":"R0603","s":"F","b":"mcu","x":19.0,"y":16.4,"w":0.8,"h":1.6,"n":["+24V","VSENSE"],"f":"Voltage-sense divider top (VM \u00f7 11)."},{"r":"R12","v":"10k","m":"0603 10k 1%","pk":"R0603","s":"F","b":"mcu","x":20.7,"y":16.4,"w":0.8,"h":1.6,"n":["GND","VSENSE"],"f":"Voltage-sense divider bottom."},{"r":"C11","v":"100nF","m":"0603 100nF","pk":"C0603","s":"F","b":"mcu","x":22.4,"y":16.4,"w":0.8,"h":1.6,"n":["GND","VSENSE"],"f":"Filters the voltage-sense signal."},{"r":"R10","v":"1k","m":"0603 1k","pk":"R0603","s":"F","b":"mcu","x":29.0,"y":19.2,"w":0.8,"h":1.6,"n":["TMC_UART","UART_TX"],"f":"1k makes the TX/RX pair into the TMC2209's single-wire UART."},{"r":"U3","v":"SN65HVD230","m":"TI SN65HVD230DR","pk":"SOIC8","s":"F","b":"can","x":25.5,"y":6.2,"w":4.9,"h":6.0,"n":["+3V3","CANH","CANL","CAN_RX","CAN_TX","GND"],"f":"CAN transceiver: turns ESP32 TX/RX logic into the differential CANH/CANL bus."},{"r":"C13","v":"100nF","m":"0603 100nF","pk":"C0603","s":"F","b":"can","x":20.7,"y":6.2,"w":0.8,"h":1.6,"n":["+3V3","GND"],"f":"U3 supply bypass."},{"r":"D5","v":"PESD1CAN","m":"Nexperia PESD1CAN,215","pk":"SOT23","s":"F","b":"can","x":27.5,"y":12.5,"w":2.9,"h":2.4,"n":["CANH","CANL","GND"],"f":"ESD protection for the CAN wires."},{"r":"R13","v":"120R","m":"0603 120R","pk":"R0603","s":"B","b":"can","x":37.0,"y":18.8,"w":0.8,"h":1.6,"n":["CANH","TERM"],"f":"120 \u03a9 bus terminator (only active when JP1 is closed)."},{"r":"JP1","v":"TERM 120R","m":"close ONLY on the last module of the bus","pk":"SJ","s":"B","b":"can","x":39.4,"y":18.8,"w":1.5,"h":2.5,"n":["CANL","TERM"],"f":"Solder jumper: close ONLY on the last module of the CAN chain."},{"r":"J3","v":"CAN A","m":"JST SM04B-GHS-TB","pk":"GH4","s":"F","b":"can","x":38.6,"y":13.8,"w":4.3,"h":6.3,"n":["CANH","CANL","GND"],"f":"CAN connector A (in and out are wired in parallel)."},{"r":"J4","v":"CAN B","m":"JST SM04B-GHS-TB","pk":"GH4","s":"F","b":"can","x":38.6,"y":23.8,"w":4.3,"h":6.3,"n":["CANH","CANL","GND"],"f":"CAN connector B (daisy-chain to the next joint)."},{"r":"U4","v":"AS5048A","m":"ams AS5048A-HTSP","pk":"TSSOP14","s":"B","b":"enc","x":21.0,"y":21.0,"w":6.4,"h":5.0,"n":["+3V3","ENC_CS","ENC_MISO","ENC_MOSI","ENC_SCK","GND"],"f":"Magnetic angle sensor under the motor shaft magnet: 14-bit absolute position."},{"r":"C14","v":"100nF","m":"0603 100nF","pk":"C0603","s":"B","b":"enc","x":24.6,"y":21.0,"w":0.8,"h":1.6,"n":["+3V3","GND"],"f":"Encoder supply bypass."},{"r":"C15","v":"1uF","m":"0603 1uF","pk":"C0603","s":"B","b":"enc","x":26.1,"y":21.0,"w":0.8,"h":1.6,"n":["+3V3","GND"],"f":"Encoder supply bulk."},{"r":"R14","v":"10k","m":"0603 10k","pk":"R0603","s":"B","b":"enc","x":17.3,"y":24.0,"w":0.8,"h":1.6,"n":["+3V3","ENC_CS"],"f":"Holds encoder CS high when idle; also keeps strap pin IO2 high at boot."},{"r":"U1","v":"TMC2209-LA","m":"ADI/Trinamic TMC2209-LA-T","pk":"QFN28","s":"F","b":"drv","x":21.0,"y":29.5,"w":5.0,"h":5.0,"n":["+24V","+3V3","BRA","BRB","CPI","CPO","DIR","GND","OA1","OA2","OB1","OB2","STEP","TMC_5V","TMC_EN","TMC_UART","VCP"],"f":"Stepper motor driver: silent, current set by firmware over UART, reports overheating and stalls."},{"r":"C16","v":"22nF 50V","m":"0603 22nF 50V X7R","pk":"C0603","s":"F","b":"drv","x":25.3,"y":29.25,"w":0.8,"h":1.6,"n":["CPI","CPO"],"f":"Charge-pump capacitor for the driver's high-side gates."},{"r":"C17","v":"2.2uF","m":"0603 2.2uF 10V X5R","pk":"C0603","s":"F","b":"drv","x":22.5,"y":24.7,"w":0.8,"h":1.6,"n":["GND","TMC_5V"],"f":"Driver's internal 5 V regulator capacitor."},{"r":"C18","v":"100nF 50V","m":"0603 100nF 50V X7R","pk":"C0603","s":"F","b":"drv","x":25.3,"y":25.55,"w":1.6,"h":0.8,"n":["+24V","VCP"],"f":"Charge-pump storage capacitor."},{"r":"C19","v":"100nF","m":"0603 100nF","pk":"C0603","s":"F","b":"drv","x":16.9,"y":27.3,"w":0.8,"h":1.6,"n":["+3V3","GND"],"f":"Driver logic (VCC_IO) bypass."},{"r":"R15","v":"0.11R","m":"1206 0.11R 1% 0.5W","pk":"R1206","s":"B","b":"drv","x":18.2,"y":34.4,"w":3.2,"h":1.6,"n":["BRA","GND"],"f":"Current-sense resistor coil A: lets the driver measure motor current."},{"r":"R16","v":"0.11R","m":"1206 0.11R 1% 0.5W","pk":"R1206","s":"B","b":"drv","x":23.8,"y":34.4,"w":3.2,"h":1.6,"n":["BRB","GND"],"f":"Current-sense resistor coil B."},{"r":"J2","v":"MOTOR","m":"JST B4B-XH-A","pk":"XH4","s":"F","b":"drv","x":17.25,"y":37.8,"w":12.4,"h":5.8,"n":["OA1","OA2","OB1","OB2"],"f":"Motor connector: pins 1\u20132 = coil A, pins 3\u20134 = coil B."},{"r":"H1","v":"M3","m":"","pk":"M3","s":"F","b":"holes","x":5.5,"y":5.5,"w":3.2,"h":3.2,"n":[],"f":"NEMA17 mounting hole (M3)."},{"r":"H2","v":"M3","m":"","pk":"M3","s":"F","b":"holes","x":36.5,"y":5.5,"w":3.2,"h":3.2,"n":[],"f":"NEMA17 mounting hole (M3)."},{"r":"H3","v":"M3","m":"","pk":"M3","s":"F","b":"holes","x":5.5,"y":36.5,"w":3.2,"h":3.2,"n":[],"f":"NEMA17 mounting hole (M3)."},{"r":"H4","v":"M3","m":"","pk":"M3","s":"F","b":"holes","x":36.5,"y":36.5,"w":3.2,"h":3.2,"n":[],"f":"NEMA17 mounting hole (M3)."}];
+const BL={power:'Power input',buck:'5 V buck',mcu:'ESP32 + sense',can:'CAN bus',drv:'Motor driver',enc:'Encoder',holes:'Mounting'};
+const col=b=>`var(--${b})`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- connection diagram ---------- */
+const S=[];
+const box=(x,y,w,h,b,t,s)=>S.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${col(b)}" fill-opacity=".1" stroke="${col(b)}" stroke-width="1.6"/><text x="${x+w/2}" y="${y+(s?22:h/2+5)}" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">${t}</text>`+(s?`<text x="${x+w/2}" y="${y+40}" text-anchor="middle" font-size="12" fill="var(--mut)">${s}</text>`:''));
+const w=(pts,a)=>S.push(`<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.5"${a?' marker-end="url(#ar)"':''}/>`);
+const t=(x,y,s,o={})=>S.push(`<text x="${x}" y="${y}" font-size="${o.fs||12}" text-anchor="${o.a||'start'}" fill="${o.c||'var(--mut)'}"${o.b?' font-weight="600"':''}${o.m?' font-family="Geist Mono,monospace"':''}>${s}</text>`);
+const dot=(x,y)=>S.push(`<circle cx="${x}" cy="${y}" r="3.5" fill="currentColor"/>`);
+const tag=(x,y,s)=>{const W=s.length*7.4+14;S.push(`<rect x="${x-W/2}" y="${y-10}" width="${W}" height="20" rx="10" fill="var(--card)" stroke="var(--mcu)"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11.5" fill="var(--mcu)" font-family="Geist Mono,monospace">${s}</text>`)};
+S.push('<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>');
+// power chain
+box(20,40,120,56,'power','J1 · XT30','12–24 V in');box(190,40,110,56,'power','F1 · 3 A','fuse');box(350,40,150,56,'power','Q1 · SI2319','reverse polarity');box(550,40,150,56,'power','Q3 · SI2319','soft start');
+w('140,68 190,68',1);w('300,68 350,68',1);w('500,68 550,68',1);w('700,68 760,68 760,150');
+t(165,60,'VIN_RAW',{a:'middle',m:1,fs:11});t(325,60,'VIN_F',{a:'middle',m:1,fs:11});t(525,60,'VIN_P',{a:'middle',m:1,fs:11});t(330,118,'D2 R1 set Q1’s gate',{a:'middle',fs:11});t(625,118,'D6 C20 C21 R17 R18',{a:'middle',fs:11});
+S.push('<line x1="60" y1="150" x2="1180" y2="150" stroke="var(--power)" stroke-width="5" stroke-linecap="round"/>');
+t(1180,138,'+24 V rail (VM) · inner layer In2',{a:'end',c:'var(--power)',b:1,fs:13});
+// drops
+box(40,200,170,56,'power','D1 TVS · C1 100 µF','spike + ripple sink');w('125,150 125,200');dot(125,150);
+box(250,200,180,56,'buck','U2 · LMR51430','buck 24 → 5 V, on ≥ 9 V');w('340,150 340,200',1);dot(340,150);t(244,290,'L1 C5–C10 C22 R5–R8',{a:'end',fs:11});
+box(250,300,180,44,'buck','D3 · B5819W');w('340,256 340,300',1);t(348,292,'+5V',{m:1,fs:11});
+w('430,322 520,322 520,380',1);t(440,314,'5V_MCU',{m:1,fs:11});t(340,362,'blocks USB back-feed',{a:'middle',fs:11});
+box(560,200,170,56,'mcu','R11 / R12','supply sense ÷ 11');w('645,150 645,200',1);dot(645,150);w('645,256 645,380',1);t(653,320,'VSENSE',{m:1,fs:11});
+w('930,150 930,380',1);dot(930,150);t(938,250,'VS (pins 22, 28)',{m:1,fs:11});t(938,266,'C2 C3 C4',{fs:11});
+// MCU
+S.push('<rect x="480" y="380" width="220" height="240" rx="10" fill="var(--mcu)" fill-opacity=".1" stroke="var(--mcu)" stroke-width="2"/>');
+t(590,480,'A1 · ESP32-C3',{a:'middle',c:'currentColor',b:1,fs:16});t(590,500,'SuperMini',{a:'middle',fs:12});t(590,518,'runs the firmware',{a:'middle',fs:12});
+t(520,398,'5V',{a:'middle',m:1,c:'currentColor',fs:11});t(645,398,'IO4',{a:'middle',m:1,c:'currentColor',fs:11});
+[[420,'IO0'],[450,'IO1'],[480,'IO3'],[520,'IO21'],[550,'IO20']].forEach(([y,s])=>t(690,y+4,s,{a:'end',m:1,c:'currentColor',fs:11}));
+[[450,'IO8'],[500,'IO5'],[560,'3V3 out']].forEach(([y,s])=>t(490,y+4,s,{m:1,c:'currentColor',fs:11}));
+[[515,'IO2'],[565,'IO6'],[615,'IO7'],[665,'IO10']].forEach(([x,s])=>t(x,610,s,{a:'middle',m:1,c:'currentColor',fs:11}));
+// driver
+box(840,380,180,170,'drv','U1 · TMC2209','stepper driver');
+[[420,'STEP'],[450,'DIR'],[480,'ENN'],[535,'PDN_UART']].forEach(([y,s])=>{t(848,y+4,s,{m:1,c:'currentColor',fs:11})});
+[[420,'OA2'],[445,'OA1'],[480,'OB1'],[505,'OB2']].forEach(([y,s])=>{t(1012,y+4,s,{a:'end',m:1,c:'currentColor',fs:11});w(`1020,${y} 1070,${y}`)});
+w('700,420 840,420',1);w('700,450 840,450',1);w('700,480 840,480',1);t(770,414,'STEP',{a:'middle',m:1,fs:11});t(770,444,'DIR',{a:'middle',m:1,fs:11});t(770,474,'ENN',{a:'middle',m:1,fs:11});t(770,496,'R9 pull-up: off at boot',{a:'middle',fs:10.5});
+S.push('<rect x="735" y="511" width="54" height="18" rx="3" fill="var(--card)" stroke="currentColor"/>');t(762,524,'R10 1k',{a:'middle',fs:10.5,c:'currentColor'});
+w('700,520 735,520');w('789,520 815,520 815,535 840,535',1);w('700,550 815,550 815,535');dot(815,535);t(762,584,'single-wire UART',{a:'middle',fs:10.5});
+box(1070,360,110,165,'drv','J2 · motor','JST-XH');[[420,'1 A2'],[445,'2 A1'],[480,'3 B1'],[505,'4 B2']].forEach(([y,s])=>t(1080,y+4,s,{m:1,c:'currentColor',fs:11}));
+t(1045,437,'coil A',{a:'middle',fs:10.5});t(1045,497,'coil B',{a:'middle',fs:10.5});
+box(890,595,140,48,'drv','R15 / R16','0.11 Ω current sense');w('960,550 960,595');t(968,578,'BRA / BRB',{m:1,fs:11});
+w('860,550 860,580');tag(860,592,'3V3');t(870,566,'VCC_IO',{m:1,fs:10.5});
+t(848,506,'C16–C19',{fs:11});
+// CAN
+box(200,420,190,110,'can','U3 · SN65HVD230','CAN transceiver');
+w('480,450 390,450',1);w('390,500 480,500',1);t(435,442,'TX',{a:'middle',m:1,fs:11});t(435,492,'RX',{a:'middle',m:1,fs:11});
+t(208,476,'CANH',{m:1,c:'currentColor',fs:11});t(208,500,'CANL',{m:1,c:'currentColor',fs:11});
+box(10,410,95,130,'can','J3 · J4','JST-GH ×2');t(20,476,'1 CANH',{m:1,c:'currentColor',fs:11});t(20,500,'2 CANL',{m:1,c:'currentColor',fs:11});t(20,524,'3 GND',{m:1,c:'currentColor',fs:11});
+w('105,472 200,472');w('105,496 200,496');
+box(135,340,80,36,'can','D5 ESD');w('150,376 150,472');dot(150,472);w('190,376 190,496');dot(190,496);
+box(90,580,150,48,'can','R13 + JP1','120 Ω, last node only');w('120,472 120,580');dot(120,472);w('175,496 175,580');dot(175,496);
+w('295,530 295,560');tag(295,572,'3V3');
+w('480,560 440,560');tag(410,560,'3V3');
+// encoder
+box(480,690,220,60,'enc','U4 · AS5048A','angle sensor, bottom side');
+[[515,'CS'],[565,'SCK'],[615,'MOSI'],[665,'MISO']].forEach(([x,s],i)=>{w(i==3?`${x},690 ${x},620`:`${x},620 ${x},690`,1);t(x+5,660,s,{m:1,fs:11})});
+t(712,664,'R14 pull-up on CS keeps strap IO2 high',{fs:11});w('700,725 740,725');tag(762,725,'3V3');
+document.getElementById('conn').innerHTML=S.join('');
+/* ---------- legend & filters ---------- */
+const blocks=Object.keys(BL);
+document.getElementById('legend').innerHTML=blocks.filter(b=>b!='holes').map(b=>`<span class="chip" style="cursor:default"><i style="background:${col(b)}"></i>${BL[b]}</span>`).join('');
+let filt=null,sel=null,q='';
+const fl=document.getElementById('filters');
+const drawF=()=>fl.innerHTML=`<button class="chip" data-b="" aria-pressed="${!filt}">All</button>`+blocks.map(b=>`<button class="chip" data-b="${b}" aria-pressed="${filt==b}"><i style="background:${col(b)}"></i>${BL[b]}</button>`).join('');
+fl.addEventListener('click',e=>{const c=e.target.closest('button');if(!c)return;filt=c.dataset.b||null;drawF();drawT();drawM()});
+/* ---------- maps ---------- */
+const mapSvg=(bot)=>{const L=[`<rect x="0" y="0" width="42" height="42" rx="1.6" fill="var(--board)" stroke="var(--line)" stroke-width=".25"/>`];
+ if(bot){L.push('<circle cx="21" cy="21" r="11" fill="none" stroke="var(--mut)" stroke-width=".18" stroke-dasharray=".8 .6"/><text x="21" y="8.6" text-anchor="middle" font-size="1.3" fill="var(--mut)">NEMA17 22 mm boss</text>')}
+ else{L.push('<text x="24" y="-.8" text-anchor="middle" font-size="1.4" fill="var(--mut)">USB-C</text>')}
+ L.push(`<text x="21" y="44.6" text-anchor="middle" font-size="1.3" fill="var(--mut)">42 mm</text>`);
+ const ps=P.filter(p=>p.b=='holes'||(bot?p.s=='B':p.s=='F'));
+ ps.sort((a,b)=>b.w*b.h-a.w*a.h);
+ for(const p of ps){const x=bot?42-p.x:p.x,on=(sel?sel==p.r:true)&&(!filt||p.b==filt);
+  const small=Math.max(p.w,p.h)<2.2,fs=p.r=='A1'?1.8:small?.75:1.05,big=p.r=='A1';
+  const shape=p.b=='holes'?`<circle cx="${x}" cy="${p.y}" r="1.6" fill="var(--bg)" stroke="var(--holes)" stroke-width=".25"/>`:`<rect x="${x-p.w/2}" y="${p.y-p.h/2}" width="${p.w}" height="${p.h}" rx=".25" fill="${col(p.b)}" fill-opacity="${big?.14:.35}" stroke="${col(p.b)}" stroke-width="${sel==p.r?.45:.15}"/>`;
+  const lab=p.b=='holes'?'':`<text x="${big?x-p.w/2+1:x}" y="${big?p.y-p.h/2+2.4:p.y+fs*.35}" text-anchor="${big?'start':'middle'}" font-size="${fs}" font-weight="600" fill="currentColor">${esc(p.r)}</text>`;
+  L.push(`<g class="part${on?' on':''}" data-r="${esc(p.r)}" tabindex="0" role="button" aria-label="${esc(p.r+' '+p.v)}"><title>${esc(p.r+' · '+p.v)}</title>${shape}${lab}</g>`)}
+ return L.join('')};
+const mt=document.getElementById('mtop'),mb=document.getElementById('mbot');
+const drawM=()=>{mt.innerHTML=mapSvg(0);mb.innerHTML=mapSvg(1);const d=!!(sel||filt);mt.classList.toggle('dim',d);mb.classList.toggle('dim',d)};
+for(const m of [mt,mb]){m.addEventListener('click',e=>{const g=e.target.closest('.part');if(g)pick(g.dataset.r,1)});m.addEventListener('keydown',e=>{const g=e.target.closest('.part');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(g.dataset.r,1)}})}
+/* ---------- info ---------- */
+const info=document.getElementById('info');
+const drawI=()=>{const p=P.find(x=>x.r==sel);
+ if(!p){info.innerHTML=`<p class="mut" style="margin:0">Click any part on the board or in the list.</p><h3>Biggest parts</h3><p style="font-size:14px;margin:0">A1 ESP32 module (top) · U1 TMC2209 driver (top, under the motor connector) · U4 encoder (bottom, under the shaft) · J1 power, J2 motor, J3/J4 CAN.</p>`;return}
+ info.innerHTML=`<div class="ref" style="color:${col(p.b)}">${esc(p.r)}</div><div style="font-weight:600;margin-top:6px">${esc(p.v)}</div><p style="margin:10px 0 0">${esc(p.f)}</p><dl><dt>Part</dt><dd>${esc(p.m||'–')}</dd><dt>Package</dt><dd>${esc(p.pk)}</dd><dt>Side</dt><dd>${p.s=='B'?'Bottom':'Top'}</dd><dt>Block</dt><dd>${BL[p.b]}</dd><dt>Position</dt><dd class="nowrap">${p.x.toFixed(1)}, ${p.y.toFixed(1)} mm</dd>${p.n.length?`<dt>Nets</dt><dd><code>${p.n.map(esc).join(', ')}</code></dd>`:''}</dl><button class="chip" id="clr" style="margin-top:14px">Clear selection</button>`;
+ document.getElementById('clr').onclick=()=>pick(null)};
+/* ---------- table ---------- */
+const pt=document.getElementById('pt');
+const drawT=()=>{const rows=P.filter(p=>(!filt||p.b==filt)&&(!q||(p.r+' '+p.v+' '+p.m+' '+p.f).toLowerCase().includes(q)));
+ pt.innerHTML=rows.map(p=>`<tr data-r="${esc(p.r)}" tabindex="0" class="${sel==p.r?'sel':''}"><td class="r"><span class="dot" style="background:${col(p.b)}"></span>${esc(p.r)}</td><td class="nowrap">${esc(p.v)}</td><td>${esc(p.m)}</td><td>${p.s=='B'?'Bottom':'Top'}</td><td>${esc(p.f)}</td></tr>`).join('');
+ document.getElementById('cnt').textContent=`${rows.length} of ${P.length} parts shown.`};
+pt.addEventListener('click',e=>{const r=e.target.closest('tr');if(r)pick(r.dataset.r,0)});
+pt.addEventListener('keydown',e=>{const r=e.target.closest('tr');if(r&&e.key=='Enter')pick(r.dataset.r,0)});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();drawT()});
+const pick=(r,fromMap)=>{sel=(r&&sel!=r)?r:null;if(fromMap===0&&r)sel=r;drawM();drawI();drawT();
+ if(fromMap===0&&sel)document.getElementById('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+/* ---------- pinouts ---------- */
+const L=[['IO5','CAN RX (U3 pin 4)'],['IO6','Encoder SCK'],['IO7','Encoder MOSI'],['IO8','CAN TX (U3 pin 1), strap'],['IO9','BOOT button, unused'],['IO10','Encoder MISO'],['IO20','TMC UART RX'],['IO21','TMC UART TX via R10']];
+const R=[['5V','Power in from D3'],['GND','Ground'],['3V3','3.3 V out to U1, U3, U4'],['IO4','Supply sense (VSENSE)'],['IO3','TMC ENN (low = on)'],['IO2','Encoder CS, strap'],['IO1','TMC DIR'],['IO0','TMC STEP']];
+document.getElementById('sm').innerHTML=L.map((l,i)=>`<tr><td class="r"><code>${l[0]}</code></td><td>${l[1]}</td><td class="r"><code>${R[i][0]}</code></td><td>${R[i][1]}</td></tr>`).join('');
+const C=[['J1 XT30','1','GND (−)'],['','2','+12–24 V (chamfered corner)'],['J2 motor','1 / 2','Coil A: OA2 / OA1'],['','3 / 4','Coil B: OB1 / OB2'],['J3, J4 CAN','1','CANH'],['','2','CANL'],['','3','GND'],['','4','Not connected'],['','MP','Mounting tabs to GND']];
+document.getElementById('cn').innerHTML=C.map(c=>`<tr><td class="r">${c[0]}</td><td class="nowrap">${c[1]}</td><td>${c[2]}</td></tr>`).join('');
+drawF();drawM();drawI();drawT();
+}
+</script></body></html>

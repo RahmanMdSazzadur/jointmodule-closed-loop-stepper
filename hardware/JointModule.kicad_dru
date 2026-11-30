@@ -1,0 +1,11 @@
+(version 1)
+
+# M3 mounting holes (NPTH). Fab DFM wants copper pulled back from non-plated holes,
+# and the screw head / motor end cap must never sit on anything but GND.
+(rule "Mounting holes: copper pullback"
+	(condition "A.Pad_Type == 'NPTH, mechanical'")
+	(constraint hole_clearance (min 0.5mm)))
+
+(rule "Mounting holes: only GND under the screw head"
+	(condition "A.Pad_Type == 'NPTH, mechanical' && B.Net != 'GND'")
+	(constraint hole_clearance (min 1.3mm)))

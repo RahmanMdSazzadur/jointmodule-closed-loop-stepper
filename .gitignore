@@ -1,0 +1,10 @@
+# PlatformIO
+firmware/.pio/
+# KiCad local/temporary files
+*.lck
+*-backups/
+fp-info-cache
+*.kicad_prl
+.history/
+# host test binary
+firmware/sil
