@@ -84,3 +84,8 @@ images/     renders and diagrams used in this README
 2. Bring-up on the bench: power stage, UART to the TMC2209, encoder readings, closed-loop moves.
 3. Measure the real driver temperature and decide whether a thermal pad to the motor end cap is needed.
 4. Connect several modules on one CAN bus to the robot arm controller.
+
+
+## Contributors
+
+- **Abu Saimoom** ([@do-it-gif](https://github.com/do-it-gif) · [LinkedIn](https://www.linkedin.com/in/abu-saimoom/)) created the initial JointModule schematic as his first design. Abu and Md Sazzadur Rahman refined it together before Sazzadur developed the rest of the design in KiCad.
